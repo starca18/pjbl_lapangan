@@ -9,6 +9,10 @@
     <p class="text-secondary small mb-0">Monitoring ketersediaan slot lapangan, verifikasi pembayaran, dan reservasi hari ini.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
+    <a href="<?= base_url('admin/bookings/report-pdf') ?>" target="_blank" class="btn btn-outline-danger btn-sm px-3.5 py-1.5 rounded-pill fw-medium d-inline-flex align-items-center" style="gap: 8px;">
+      <i class="bi bi-file-earmark-pdf"></i>
+      <span>Cetak Laporan PDF</span>
+    </a>
     <a href="<?= base_url('admin/jadwal') ?>" class="btn btn-outline-secondary btn-sm px-3.5 py-1.5 rounded-pill fw-medium d-inline-flex align-items-center" style="gap: 8px;">
       <i class="bi bi-calendar3-week"></i>
       <span>Master Jadwal</span>
@@ -156,7 +160,7 @@
                 <th class="py-3" style="white-space:nowrap;">Jam Sewa</th>
                 <th class="py-3">Total</th>
                 <th class="py-3 text-center">Status</th>
-                <th class="py-3 text-end pe-3 pe-md-4" style="width:80px;">Aksi</th>
+                <th class="py-3 text-end pe-3 pe-md-4" style="width:130px;">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -210,10 +214,22 @@
                     <td class="py-3 text-center text-nowrap">
                       <?= badge_status($bk['status']) ?>
                     </td>
-                    <td class="py-3 text-end pe-3 pe-md-4">
-                      <a href="<?= base_url('admin/bookings/detail/' . $bk['id']) ?>" class="btn btn-sm btn-outline-secondary px-2.5 py-1 rounded-2" title="Lihat Detail Reservasi">
-                        <i class="bi bi-eye"></i>
-                      </a>
+                    <td class="py-3 text-end pe-3 pe-md-4 text-nowrap">
+                      <div class="d-inline-flex align-items-center gap-1">
+                        <a href="<?= base_url('admin/bookings/detail/' . $bk['id']) ?>" class="btn btn-sm btn-outline-secondary px-2 py-1 rounded-2" title="Lihat Detail Reservasi">
+                          <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="<?= base_url('admin/bookings/print/' . $bk['id']) ?>" target="_blank" class="btn btn-sm btn-outline-danger px-2 py-1 rounded-2" title="Cetak / Unduh Struk PDF">
+                          <i class="bi bi-file-earmark-pdf"></i>
+                        </a>
+                        <form action="<?= base_url('admin/bookings/delete/' . $bk['id']) ?>" method="post" class="d-inline m-0" onsubmit="return confirm('Apakah Anda yakin ingin menghapus reservasi <?= esc($bk['booking_code']) ?>? Slot jam akan dilepaskan kembali.')">
+                          <?= csrf_field() ?>
+                          <input type="hidden" name="redirect_to" value="dashboard">
+                          <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1 rounded-2" title="Hapus Reservasi">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </form>
+                      </div>
                     </td>
                   </tr>
                 <?php endforeach; ?>

@@ -15,10 +15,16 @@
       <h3 class="fw-bold mb-0">Detail Reservasi: <span class="font-monospace text-success"><?= esc($booking['booking_code']) ?></span></h3>
       <div class="small text-muted">Dibuat pada: <?= date('d/m/Y H:i:s', strtotime($booking['created_at'])) ?></div>
     </div>
-    <div class="d-flex gap-2">
-      <a href="<?= base_url('admin/bookings/print/' . $booking['id']) ?>" target="_blank" class="btn btn-outline-dark btn-sm">
-        <i class="bi bi-printer me-1"></i>Cetak Struk
+    <div class="d-flex flex-wrap gap-2">
+      <a href="<?= base_url('admin/bookings/print/' . $booking['id']) ?>" target="_blank" class="btn btn-outline-danger btn-sm">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Cetak PDF
       </a>
+      <form action="<?= base_url('admin/bookings/delete/' . $booking['id']) ?>" method="post" class="d-inline m-0" onsubmit="return confirm('Apakah Anda yakin ingin menghapus reservasi <?= esc($booking['booking_code']) ?>? Data akan dihapus permanen dan slot jam akan dikosongkan.')">
+        <?= csrf_field() ?>
+        <button type="submit" class="btn btn-danger btn-sm">
+          <i class="bi bi-trash me-1"></i>Hapus
+        </button>
+      </form>
       <a href="<?= base_url('admin/bookings') ?>" class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-arrow-left me-1"></i>Kembali
       </a>

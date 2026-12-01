@@ -7,9 +7,24 @@
     <h3 class="fw-bold mb-1">Daftar Seluruh Reservasi</h3>
     <p class="text-secondary small mb-0">Kelola konfirmasi, pembatalan, pembayaran, dan pencetakan bukti booking.</p>
   </div>
-  <a href="<?= base_url('admin/bookings/create') ?>" class="btn btn-sport-primary btn-sm">
-    <i class="bi bi-plus-circle me-1"></i>Tambah Booking Manual
-  </a>
+  <div class="d-flex flex-wrap gap-2">
+    <?php
+      $pdfQuery = http_build_query(array_filter([
+        'q'              => $filters['search'] ?? '',
+        'date'           => $filters['date'] ?? '',
+        'court_id'       => $filters['court_id'] ?? '',
+        'status'         => $filters['status'] ?? '',
+        'payment_status' => $filters['payment_status'] ?? '',
+      ]));
+      $pdfUrl = base_url('admin/bookings/report-pdf') . ($pdfQuery ? '?' . $pdfQuery : '');
+    ?>
+    <a href="<?= $pdfUrl ?>" target="_blank" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-file-earmark-pdf me-1"></i>Cetak Laporan PDF
+    </a>
+    <a href="<?= base_url('admin/bookings/create') ?>" class="btn btn-sport-primary btn-sm">
+      <i class="bi bi-plus-circle me-1"></i>Tambah Booking Manual
+    </a>
+  </div>
 </div>
 
 <!-- Filters Card -->
@@ -129,14 +144,20 @@
                 <div><?= badge_status($b['status']) ?></div>
               </td>
 
-              <td class="text-end pe-3">
-                <div class="btn-group btn-group-sm">
-                  <a href="<?= base_url('admin/bookings/detail/' . $b['id']) ?>" class="btn btn-outline-secondary" title="Detail & Ubah Status">
+              <td class="text-end pe-3 text-nowrap">
+                <div class="d-inline-flex align-items-center gap-1">
+                  <a href="<?= base_url('admin/bookings/detail/' . $b['id']) ?>" class="btn btn-sm btn-outline-secondary" title="Detail & Ubah Status">
                     <i class="bi bi-pencil-square"></i>
                   </a>
-                  <a href="<?= base_url('admin/bookings/print/' . $b['id']) ?>" target="_blank" class="btn btn-outline-secondary" title="Cetak Struk">
-                    <i class="bi bi-printer"></i>
+                  <a href="<?= base_url('admin/bookings/print/' . $b['id']) ?>" target="_blank" class="btn btn-sm btn-outline-danger" title="Cetak / Unduh Struk PDF">
+                    <i class="bi bi-file-earmark-pdf"></i>
                   </a>
+                  <form action="<?= base_url('admin/bookings/delete/' . $b['id']) ?>" method="post" class="d-inline m-0" onsubmit="return confirm('Apakah Anda yakin ingin menghapus reservasi <?= esc($b['booking_code']) ?>? Slot jam akan dilepaskan kembali.')">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Reservasi">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
                 </div>
               </td>
             </tr>

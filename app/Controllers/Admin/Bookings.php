@@ -209,4 +209,89 @@ class Bookings extends BaseController
             'booking' => $booking,
         ]);
     }
+
+    public function delete($id)
+    {
+        $bookingModel = new BookingModel();
+        $slotModel    = new BookingSlotModel();
+
+        $booking = $bookingModel->find($id);
+        if (!$booking) {
+            return redirect()->back()->with('error', 'Data reservasi tidak ditemukan.');
+        }
+
+        $db = \Config\Database::connect();
+        $db->transStart();
+
+        // Lepaskan slot jam yang terkunci terlebih dahulu
+        $slotModel->releaseSlots((int) $id);
+        // Hapus data reservasi
+        $bookingModel->delete($id);
+
+        $db->transComplete();
+
+        if ($db->transStatus() === false) {
+            return redirect()->back()->with('error', 'Gagal menghapus data reservasi. Silakan coba kembali.');
+        }
+
+        $redirectTo = $this->request->getPost('redirect_to');
+        $targetUrl  = ($redirectTo === 'dashboard') ? base_url('admin/dashboard') : base_url('admin/bookings');
+
+        return redirect()->to($targetUrl)->with('success', 'Reservasi ' . $booking['booking_code'] . ' berhasil dihapus dan slot jam telah dilepaskan.');
+    }
+
+    public function reportPdf()
+    {
+        $bookingModel = new BookingModel();
+
+        $filters = [
+            'date'           => $this->request->getGet('date'),
+            'court_id'       => $this->request->getGet('court_id'),
+            'status'         => $this->request->getGet('status'),
+            'payment_status' => $this->request->getGet('payment_status'),
+            'search'         => $this->request->getGet('q'),
+        ];
+
+        $bookings = $bookingModel->getBookingsWithCourt($filters);
+
+        $totalRevenue   = 0;
+        $confirmedCount = 0;
+        $pendingCount   = 0;
+        $cancelledCount = 0;
+
+        foreach ($bookings as $b) {
+            if ($b['status'] === 'cancelled') {
+                $cancelledCount++;
+                continue;
+            }
+            if ($b['status'] === 'pending') {
+                $pendingCount++;
+            } else {
+                $confirmedCount++;
+            }
+            if ($b['payment_status'] === 'paid') {
+                $totalRevenue += (float) $b['total_price'];
+            }
+        }
+
+        $courtName = '';
+        if (!empty($filters['court_id'])) {
+            $courtModel = new CourtModel();
+            $court = $courtModel->find((int) $filters['court_id']);
+            if ($court) {
+                $courtName = $court['name'];
+            }
+        }
+
+        return view('admin/bookings/report_pdf', [
+            'title'          => 'Laporan Reservasi ArenaSport',
+            'bookings'       => $bookings,
+            'filters'        => $filters,
+            'courtName'      => $courtName,
+            'totalRevenue'   => $totalRevenue,
+            'confirmedCount' => $confirmedCount,
+            'pendingCount'   => $pendingCount,
+            'cancelledCount' => $cancelledCount,
+        ]);
+    }
 }

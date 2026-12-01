@@ -32,7 +32,9 @@ $routes->group('admin', ['filter' => 'adminAuth'], static function ($routes) {
     $routes->post('bookings/store', 'Admin\Bookings::store');
     $routes->get('bookings/detail/(:num)', 'Admin\Bookings::detail/$1');
     $routes->post('bookings/update-status/(:num)', 'Admin\Bookings::updateStatus/$1');
+    $routes->post('bookings/delete/(:num)', 'Admin\Bookings::delete/$1');
     $routes->get('bookings/print/(:num)', 'Admin\Bookings::printReceipt/$1');
+    $routes->get('bookings/report-pdf', 'Admin\Bookings::reportPdf');
 
     $routes->get('courts', 'Admin\Courts::index');
     $routes->get('courts/create', 'Admin\Courts::create');
